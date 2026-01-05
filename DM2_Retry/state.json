@@ -1,0 +1,1175 @@
+{
+  "meta": {
+    "xpToLevel2": 300,
+    "updatedAt": 1766888525210,
+    "location": "Durnik's",
+    "encounterName": ""
+  },
+  "players": [
+    {
+      "id": "mitch",
+      "name": "Mitch / Mik-tal",
+      "class": "Wizard",
+      "race": "Aarakocra",
+      "level": 1,
+      "xp": 150,
+      "prof": 2,
+      "hp": {
+        "max": 8,
+        "current": 13,
+        "temp": 0,
+        "typical": 13
+      },
+      "abilities": {
+        "str": 10,
+        "dex": 14,
+        "con": 10,
+        "int": 14,
+        "wis": 15,
+        "cha": 10
+      },
+      "skillProfs": {
+        "athletics": false,
+        "acrobatics": false,
+        "sleightOfHand": false,
+        "stealth": false,
+        "arcana": true,
+        "history": false,
+        "investigation": false,
+        "nature": false,
+        "religion": true,
+        "animalHandling": false,
+        "insight": true,
+        "medicine": true,
+        "perception": false,
+        "survival": false,
+        "deception": false,
+        "intimidation": false,
+        "performance": false,
+        "persuasion": false
+      },
+      "spellcasting": {
+        "ability": "int",
+        "slots": {
+          "1": {
+            "max": 2,
+            "used": 0
+          },
+          "2": {
+            "max": 0,
+            "used": 0
+          }
+        },
+        "cantrips": [
+          {
+            "name": "Thunderclap",
+            "level": 0,
+            "range": "Self (5 ft)",
+            "damage": "1d6",
+            "damageType": "Thunder",
+            "action": "Action",
+            "attackOrSave": "CON save",
+            "summary": "Burst hits creatures within 5 ft; loud.",
+            "tips": "Great if surrounded; watch allies in range."
+          },
+          {
+            "name": "Acid Splash",
+            "level": 0,
+            "range": "60 ft (5-ft burst)",
+            "damage": "1d6",
+            "damageType": "Acid",
+            "action": "Action",
+            "attackOrSave": "DEX save",
+            "summary": "Hits 1–2 targets if adjacent.",
+            "tips": "Use on clustered enemies."
+          },
+          {
+            "name": "Elementalism",
+            "level": 0,
+            "range": "30 ft",
+            "damage": "—",
+            "damageType": "—",
+            "action": "Action",
+            "attackOrSave": "—",
+            "summary": "Minor elemental manipulation (utility).",
+            "tips": "Use for clever solutions, distractions, light, mist, etc."
+          },
+          "Acid Splash",
+          "Fire Bolt"
+        ],
+        "spells": [
+          {
+            "name": "Magic Missile",
+            "level": 1,
+            "range": "120 ft",
+            "damage": "3 × (1d4+1)",
+            "damageType": "Force",
+            "action": "Action",
+            "attackOrSave": "Auto-hit",
+            "summary": "Three darts; split or focus.",
+            "tips": "Perfect finisher when you can’t miss."
+          },
+          {
+            "name": "Tasha’s Caustic Brew",
+            "level": 1,
+            "range": "Self (30-ft line)",
+            "damage": "2d4 (ongoing)",
+            "damageType": "Acid",
+            "action": "Action",
+            "attackOrSave": "DEX save",
+            "summary": "Fail: ongoing acid until cleaned.",
+            "tips": "Strong vs low-DEX targets; taxes actions."
+          },
+          {
+            "name": "Cause Fear",
+            "level": 1,
+            "range": "60 ft",
+            "damage": "—",
+            "damageType": "—",
+            "action": "Action",
+            "attackOrSave": "WIS save",
+            "summary": "Fail: frightened; repeats save.",
+            "tips": "Control a dangerous melee enemy."
+          },
+          {
+            "name": "Frost Fingers",
+            "level": 1,
+            "range": "Self (15-ft cone)",
+            "damage": "2d8",
+            "damageType": "Cold",
+            "action": "Action",
+            "attackOrSave": "CON save (half on success)",
+            "summary": "Cone blast; may freeze liquids.",
+            "tips": "Best when multiple enemies line up."
+          }
+        ]
+      },
+      "weapons": [
+        {
+          "name": "Talons",
+          "toHitStat": "str",
+          "damage": "1d6 + STR",
+          "type": "Slashing",
+          "notes": "Melee"
+        },
+        {
+          "name": "Dagger",
+          "toHitStat": "dex",
+          "damage": "1d4 + DEX",
+          "type": "Piercing",
+          "notes": "Melee or Thrown (20/60)"
+        }
+      ],
+      "itemsText": "Potion of something something",
+      "gear": {
+        "head": "Wizard hat?",
+        "cape": "Cape of punkass",
+        "armor": "",
+        "mainHand": "",
+        "offHand": "",
+        "boots": "",
+        "ring": "",
+        "amulet": "",
+        "pack": "",
+        "ring1": "Ring of bitchass ",
+        "ring2": "Another ring of bitchass ",
+        "neck": "amulet of bitchass\n"
+      },
+      "resources": [],
+      "powers": [],
+      "avatar": "pc_mitch",
+      "conditions": [
+        "Blessed"
+      ]
+    },
+    {
+      "id": "gabi",
+      "name": "Gabi / Gorbs",
+      "class": "Druid",
+      "race": "Goblin",
+      "level": 1,
+      "xp": 125,
+      "prof": 2,
+      "hp": {
+        "max": 20,
+        "current": 12,
+        "temp": 0,
+        "typical": 12
+      },
+      "abilities": {
+        "str": 10,
+        "dex": 14,
+        "con": 10,
+        "int": 10,
+        "wis": 14,
+        "cha": 10
+      },
+      "skillProfs": {
+        "athletics": false,
+        "acrobatics": false,
+        "sleightOfHand": false,
+        "stealth": false,
+        "arcana": false,
+        "history": false,
+        "investigation": false,
+        "nature": false,
+        "religion": false,
+        "animalHandling": true,
+        "insight": false,
+        "medicine": true,
+        "perception": false,
+        "survival": false,
+        "deception": false,
+        "intimidation": false,
+        "performance": false,
+        "persuasion": false
+      },
+      "spellcasting": {
+        "ability": "wis",
+        "slots": {
+          "1": {
+            "max": 2,
+            "used": 0
+          }
+        },
+        "cantrips": [
+          {
+            "name": "Thorn Whip",
+            "level": 0,
+            "range": "30 ft",
+            "damage": "1d6",
+            "damageType": "Piercing",
+            "action": "Action",
+            "attackOrSave": "Melee spell attack",
+            "summary": "Hit: pull target up to 10 ft (Large or smaller).",
+            "tips": "Pull enemies off allies or into hazards."
+          },
+          {
+            "name": "Produce Flame",
+            "level": 0,
+            "range": "Self / 30 ft",
+            "damage": "1d8",
+            "damageType": "Fire",
+            "action": "Action",
+            "attackOrSave": "Ranged spell attack",
+            "summary": "Light source; can throw for damage.",
+            "tips": "Great simple ranged damage + utility light."
+          },
+          {
+            "name": "Frostbite",
+            "level": 0,
+            "range": "60 ft",
+            "damage": "1d6",
+            "damageType": "Cold",
+            "action": "Action",
+            "attackOrSave": "CON save",
+            "summary": "Fail: disadvantage on next weapon attack.",
+            "tips": "Protect frontline by reducing enemy hit chance."
+          }
+        ],
+        "spells": [
+          {
+            "name": "Animal Friendship",
+            "level": 1,
+            "range": "30 ft",
+            "damage": "—",
+            "damageType": "—",
+            "action": "Action",
+            "attackOrSave": "WIS save",
+            "summary": "Charm a beast (low INT) up to 24h.",
+            "tips": "Avoid animal fights; make a beast ally."
+          },
+          {
+            "name": "Cure Wounds",
+            "level": 1,
+            "range": "Touch",
+            "damage": "1d8 + WIS (heal)",
+            "damageType": "Healing",
+            "action": "Action",
+            "attackOrSave": "—",
+            "summary": "Heal a creature you touch.",
+            "tips": "Use when someone is close to dropping."
+          },
+          {
+            "name": "Faerie Fire",
+            "level": 1,
+            "range": "20-ft cube",
+            "damage": "—",
+            "damageType": "—",
+            "action": "Action",
+            "attackOrSave": "DEX save",
+            "summary": "Fail: targets glow; attacks have advantage.",
+            "tips": "Huge party-wide accuracy boost."
+          },
+          {
+            "name": "Thunderwave",
+            "level": 1,
+            "range": "Self (15-ft cube)",
+            "damage": "2d8",
+            "damageType": "Thunder",
+            "action": "Action",
+            "attackOrSave": "CON save (half)",
+            "summary": "Fail: pushed 10 ft; loud boom.",
+            "tips": "Get space when surrounded; knock off ledges."
+          },
+          {
+            "name": "Speak with Animals",
+            "level": 1,
+            "range": "Self",
+            "damage": "—",
+            "damageType": "—",
+            "action": "Ritual / Utility",
+            "attackOrSave": "—",
+            "summary": "Communicate with beasts ~10 min.",
+            "tips": "Great info gathering + bypass threats."
+          }
+        ]
+      },
+      "weapons": [],
+      "itemsText": "",
+      "gear": {
+        "head": "",
+        "cape": "",
+        "armor": "",
+        "mainHand": "",
+        "offHand": "",
+        "boots": "",
+        "ring": "",
+        "amulet": "",
+        "pack": ""
+      },
+      "resources": [
+        {
+          "name": "Fury of the Small",
+          "max": 2,
+          "used": 0,
+          "notes": "+2 damage vs larger creatures"
+        },
+        {
+          "name": "Nimble Escape",
+          "max": 1,
+          "used": 0,
+          "notes": "Bonus Action: Disengage"
+        }
+      ],
+      "powers": [],
+      "avatar": "pc_gabi",
+      "conditions": []
+    },
+    {
+      "id": "splon",
+      "name": "Splon / Splonks",
+      "class": "Barbarian",
+      "race": "Goliath",
+      "level": 1,
+      "xp": 150,
+      "prof": 2,
+      "hp": {
+        "max": 14,
+        "current": 4,
+        "temp": 0,
+        "typical": 14
+      },
+      "abilities": {
+        "str": 16,
+        "dex": 10,
+        "con": 14,
+        "int": 10,
+        "wis": 10,
+        "cha": 10
+      },
+      "skillProfs": {
+        "athletics": true,
+        "acrobatics": false,
+        "sleightOfHand": false,
+        "stealth": false,
+        "arcana": false,
+        "history": false,
+        "investigation": false,
+        "nature": false,
+        "religion": false,
+        "animalHandling": false,
+        "insight": false,
+        "medicine": false,
+        "perception": false,
+        "survival": false,
+        "deception": false,
+        "intimidation": false,
+        "performance": false,
+        "persuasion": false
+      },
+      "spellcasting": {
+        "ability": null,
+        "slots": {
+          "1": {
+            "max": 0,
+            "used": 0
+          },
+          "2": {
+            "max": 0,
+            "used": 0
+          }
+        },
+        "cantrips": [],
+        "spells": []
+      },
+      "weapons": [],
+      "itemsText": "",
+      "gear": {
+        "head": "",
+        "cape": "",
+        "armor": "",
+        "mainHand": "",
+        "offHand": "",
+        "boots": "",
+        "ring": "",
+        "amulet": "",
+        "pack": ""
+      },
+      "resources": [
+        {
+          "name": "Rage",
+          "max": 2,
+          "used": 0,
+          "notes": "Bonus Action; resist B/P/S; +damage"
+        },
+        {
+          "name": "Cloud’s Jaunt",
+          "max": 2,
+          "used": 0,
+          "notes": "Bonus Action: teleport 30 ft"
+        }
+      ],
+      "powers": [],
+      "avatar": "pc_splon",
+      "conditions": []
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby / Marceillika",
+      "class": "Cleric",
+      "race": "Tabaxi",
+      "level": 1,
+      "xp": 175,
+      "prof": 2,
+      "hp": {
+        "max": 10,
+        "current": 14,
+        "temp": 0,
+        "typical": 14
+      },
+      "abilities": {
+        "str": 10,
+        "dex": 10,
+        "con": 12,
+        "int": 10,
+        "wis": 14,
+        "cha": 10
+      },
+      "skillProfs": {
+        "athletics": false,
+        "acrobatics": false,
+        "sleightOfHand": false,
+        "stealth": false,
+        "arcana": false,
+        "history": false,
+        "investigation": false,
+        "nature": false,
+        "religion": false,
+        "animalHandling": false,
+        "insight": false,
+        "medicine": false,
+        "perception": false,
+        "survival": false,
+        "deception": false,
+        "intimidation": false,
+        "performance": false,
+        "persuasion": false
+      },
+      "spellcasting": {
+        "ability": "wis",
+        "slots": {
+          "1": {
+            "max": 2,
+            "used": 0
+          }
+        },
+        "cantrips": [
+          {
+            "name": "Guidance",
+            "level": 0,
+            "range": "Touch",
+            "damage": "—",
+            "damageType": "—",
+            "action": "Action",
+            "attackOrSave": "—",
+            "summary": "Add 1d4 to one ability check (concentration).",
+            "tips": "Cast before important checks."
+          },
+          {
+            "name": "Sacred Flame",
+            "level": 0,
+            "range": "60 ft",
+            "damage": "1d8",
+            "damageType": "Radiant",
+            "action": "Action",
+            "attackOrSave": "DEX save",
+            "summary": "Radiant blast; ignores cover except full.",
+            "tips": "Good vs low-DEX targets."
+          },
+          {
+            "name": "Toll the Dead",
+            "level": 0,
+            "range": "60 ft",
+            "damage": "1d8 (or 1d12 injured)",
+            "damageType": "Necrotic",
+            "action": "Action",
+            "attackOrSave": "WIS save",
+            "summary": "Stronger when target is missing HP.",
+            "tips": "Use once enemies are wounded."
+          },
+          {
+            "id": "sp_mjnsghw1_k78qq",
+            "source": "SRD",
+            "key": "srd:sacred-flame",
+            "name": "Sacred Flame",
+            "level": 0,
+            "school": "Evocation",
+            "cast": "1 action",
+            "range": "60 feet",
+            "duration": "Instantaneous",
+            "components": "V, S",
+            "attackSave": "—",
+            "damage": "—",
+            "damageType": "—",
+            "short": "Flame-like radiance descends on a creature that you can see within range. The target must succeed on a dexterity saving throw or take 1d8 radiant damage. The target gains no benefit from cover for this saving throw.",
+            "full": "Flame-like radiance descends on a creature that you can see within range. The target must succeed on a dexterity saving throw or take 1d8 radiant damage. The target gains no benefit from cover for this saving throw.\nThe spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8).",
+            "scaling": "—",
+            "utility": ""
+          }
+        ],
+        "spells": [
+          {
+            "name": "Bless",
+            "level": 1,
+            "range": "30 ft",
+            "damage": "—",
+            "damageType": "—",
+            "action": "Action",
+            "attackOrSave": "—",
+            "summary": "Up to 3 creatures add 1d4 to attacks/saves (concentration).",
+            "tips": "Amazing round-1 party buff."
+          },
+          {
+            "name": "Cure Wounds",
+            "level": 1,
+            "range": "Touch",
+            "damage": "1d8 + WIS (heal)",
+            "damageType": "Healing",
+            "action": "Action",
+            "attackOrSave": "—",
+            "summary": "Heal a creature you touch.",
+            "tips": "Use when ally is down/near 0."
+          },
+          {
+            "name": "Guiding Bolt",
+            "level": 1,
+            "range": "120 ft",
+            "damage": "4d6",
+            "damageType": "Radiant",
+            "action": "Action",
+            "attackOrSave": "Ranged spell attack",
+            "summary": "Hit: radiant + next attack vs target has advantage.",
+            "tips": "Set up your party’s big hit."
+          },
+          {
+            "name": "Inflict Wounds",
+            "level": 1,
+            "range": "Touch",
+            "damage": "3d10",
+            "damageType": "Necrotic",
+            "action": "Action",
+            "attackOrSave": "Melee spell attack",
+            "summary": "Huge melee necrotic hit.",
+            "tips": "High risk/high reward—position safely."
+          }
+        ]
+      },
+      "weapons": [
+        {
+          "name": "Mace",
+          "toHitStat": "str",
+          "damage": "1d6 + STR",
+          "type": "Bludgeoning",
+          "notes": "Melee"
+        },
+        {
+          "name": "Claws",
+          "toHitStat": "str/dex",
+          "damage": "1d4 + STR/DEX",
+          "type": "Slashing",
+          "notes": "Melee"
+        }
+      ],
+      "itemsText": "",
+      "gear": {
+        "head": "",
+        "cape": "",
+        "armor": "",
+        "mainHand": "",
+        "offHand": "",
+        "boots": "",
+        "ring": "",
+        "amulet": "",
+        "pack": ""
+      },
+      "resources": [],
+      "powers": [],
+      "avatar": "pc_ruby",
+      "conditions": []
+    },
+    {
+      "id": "angala",
+      "name": "Angala / Anjali",
+      "class": "Sorcerer",
+      "race": "Forest Gnome",
+      "level": 1,
+      "xp": 150,
+      "prof": 2,
+      "hp": {
+        "max": 23,
+        "current": 14,
+        "temp": 0,
+        "typical": 14
+      },
+      "abilities": {
+        "str": 10,
+        "dex": 12,
+        "con": 10,
+        "int": 10,
+        "wis": 10,
+        "cha": 14
+      },
+      "skillProfs": {
+        "athletics": false,
+        "acrobatics": false,
+        "sleightOfHand": false,
+        "stealth": false,
+        "arcana": false,
+        "history": false,
+        "investigation": false,
+        "nature": false,
+        "religion": false,
+        "animalHandling": false,
+        "insight": false,
+        "medicine": false,
+        "perception": false,
+        "survival": false,
+        "deception": false,
+        "intimidation": false,
+        "performance": false,
+        "persuasion": false
+      },
+      "spellcasting": {
+        "ability": "cha",
+        "slots": {
+          "1": {
+            "max": 2,
+            "used": 0
+          }
+        },
+        "cantrips": [
+          {
+            "name": "Fire Bolt",
+            "level": 0,
+            "range": "120 ft",
+            "damage": "1d10",
+            "damageType": "Fire",
+            "action": "Action",
+            "attackOrSave": "Ranged spell attack",
+            "summary": "Ranged fire blast; can ignite objects.",
+            "tips": "Default long-range damage."
+          },
+          {
+            "name": "Sorcerer’s Burst",
+            "level": 0,
+            "range": "120 ft",
+            "damage": "1d8 (plus possible 2nd hit)",
+            "damageType": "Force",
+            "action": "Action",
+            "attackOrSave": "Ranged spell attack",
+            "summary": "Hit: force; on high roll can splash to a 2nd target.",
+            "tips": "Nice when enemies cluster."
+          },
+          {
+            "name": "Shocking Grasp",
+            "level": 0,
+            "range": "Touch",
+            "damage": "1d8",
+            "damageType": "Lightning",
+            "action": "Action",
+            "attackOrSave": "Melee spell attack",
+            "summary": "Hit: target can’t take reactions until next turn.",
+            "tips": "Escape safely after hitting."
+          },
+          {
+            "name": "Friends",
+            "level": 0,
+            "range": "Self",
+            "damage": "—",
+            "damageType": "—",
+            "action": "Action",
+            "attackOrSave": "—",
+            "summary": "Advantage on CHA checks vs one creature briefly.",
+            "tips": "After it ends, they may realize magic was used."
+          }
+        ],
+        "spells": [
+          {
+            "name": "Burning Hands",
+            "level": 1,
+            "range": "Self (15-ft cone)",
+            "damage": "3d6",
+            "damageType": "Fire",
+            "action": "Action",
+            "attackOrSave": "DEX save (half on success)",
+            "summary": "Cone of fire; ignites unattended flammables.",
+            "tips": "Best when you can hit 2+ enemies."
+          },
+          {
+            "name": "Detect Magic",
+            "level": 1,
+            "range": "Self (30 ft)",
+            "damage": "—",
+            "damageType": "—",
+            "action": "Utility (10 min, concentration)",
+            "attackOrSave": "—",
+            "summary": "Sense magic; see faint auras.",
+            "tips": "Use outside combat to investigate weirdness."
+          }
+        ]
+      },
+      "weapons": [],
+      "itemsText": "",
+      "gear": {
+        "head": "",
+        "cape": "",
+        "armor": "",
+        "mainHand": "",
+        "offHand": "",
+        "boots": "",
+        "ring": "",
+        "amulet": "",
+        "pack": ""
+      },
+      "resources": [],
+      "powers": [],
+      "avatar": "pc_angala",
+      "conditions": [
+        "Invisible"
+      ]
+    },
+    {
+      "id": "robryn",
+      "name": "Robryn / Robbie",
+      "class": "Ranger",
+      "race": "Wood Elf",
+      "level": 1,
+      "xp": 175,
+      "prof": 2,
+      "hp": {
+        "max": 12,
+        "current": 14,
+        "temp": 0,
+        "typical": 14
+      },
+      "abilities": {
+        "str": 10,
+        "dex": 14,
+        "con": 10,
+        "int": 10,
+        "wis": 12,
+        "cha": 10
+      },
+      "skillProfs": {
+        "athletics": false,
+        "acrobatics": false,
+        "sleightOfHand": false,
+        "stealth": true,
+        "arcana": false,
+        "history": false,
+        "investigation": false,
+        "nature": false,
+        "religion": false,
+        "animalHandling": false,
+        "insight": false,
+        "medicine": false,
+        "perception": true,
+        "survival": false,
+        "deception": false,
+        "intimidation": false,
+        "performance": false,
+        "persuasion": false
+      },
+      "spellcasting": {
+        "ability": "wis",
+        "slots": {},
+        "cantrips": [],
+        "spells": []
+      },
+      "weapons": [
+        {
+          "name": "Longbow",
+          "toHitStat": "dex",
+          "damage": "1d8 + DEX",
+          "type": "Piercing",
+          "notes": "Ranged"
+        },
+        {
+          "name": "Shortsword",
+          "toHitStat": "dex",
+          "damage": "1d6 + DEX",
+          "type": "Piercing",
+          "notes": "Melee"
+        }
+      ],
+      "itemsText": "Healing potion 2d4mmk I’m",
+      "gear": {
+        "head": "",
+        "cape": "",
+        "armor": "",
+        "mainHand": "Shortbow",
+        "offHand": "",
+        "boots": "",
+        "ring": "",
+        "amulet": "Amulet of Fjordclimbing",
+        "pack": "",
+        "neck": "Amulet of fjordclimbing"
+      },
+      "resources": [],
+      "powers": [],
+      "avatar": "pc_robryn",
+      "conditions": []
+    }
+  ],
+  "encounter": {
+    "activeId": "m_mjnny6b2_56jwh",
+    "entries": [
+      {
+        "id": "m_mjnny6b2_bd0i4",
+        "type": "monster",
+        "ref": null,
+        "name": "Goblin #3",
+        "init": 19,
+        "initDetail": {
+          "roll": 17,
+          "mod": 2
+        },
+        "conditions": [
+          "Petrified",
+          "Paralyzed"
+        ],
+        "dead": false,
+        "monster": {
+          "templateKey": "goblin",
+          "ac": 15,
+          "hp": {
+            "typical": 7,
+            "current": 7,
+            "temp": 0
+          },
+          "initMod": 2,
+          "xpEach": 50
+        }
+      },
+      {
+        "id": "p_splon",
+        "type": "player",
+        "ref": "splon",
+        "name": "Splon / Splonks",
+        "init": 18,
+        "conditions": [],
+        "dead": false,
+        "monster": null,
+        "active": false,
+        "initDetail": {
+          "roll": 18,
+          "mod": 0
+        }
+      },
+      {
+        "id": "m_mjnst5vc_94tcw",
+        "type": "monster",
+        "ref": null,
+        "name": "Goblin",
+        "init": 15,
+        "initDetail": {
+          "roll": 13,
+          "mod": 2
+        },
+        "conditions": [
+          "Marked by Robryn"
+        ],
+        "dead": false,
+        "monster": {
+          "templateKey": "goblin",
+          "ac": 15,
+          "hp": {
+            "typical": 7,
+            "current": 2,
+            "temp": 0
+          },
+          "initMod": 2,
+          "xpEach": 50
+        }
+      },
+      {
+        "id": "m_mjnny6b2_b65uy",
+        "type": "monster",
+        "ref": null,
+        "name": "Goblin #2",
+        "init": 15,
+        "initDetail": {
+          "roll": 13,
+          "mod": 2
+        },
+        "conditions": [],
+        "dead": false,
+        "monster": {
+          "templateKey": "goblin",
+          "ac": 15,
+          "hp": {
+            "typical": 7,
+            "current": 5,
+            "temp": 0
+          },
+          "initMod": 2,
+          "xpEach": 50
+        }
+      },
+      {
+        "id": "p_gabi",
+        "type": "player",
+        "ref": "gabi",
+        "name": "Gabi / Gorbs",
+        "init": 13,
+        "conditions": [],
+        "dead": false,
+        "monster": null,
+        "active": false,
+        "initDetail": {
+          "roll": 11,
+          "mod": 2
+        }
+      },
+      {
+        "id": "p_angala",
+        "type": "player",
+        "ref": "angala",
+        "name": "Angala / Anjali",
+        "init": 10,
+        "conditions": [
+          "Invisible"
+        ],
+        "dead": false,
+        "monster": null,
+        "active": false,
+        "initDetail": {
+          "roll": 9,
+          "mod": 1
+        }
+      },
+      {
+        "id": "m_mjnny6b2_56jwh",
+        "type": "monster",
+        "ref": null,
+        "name": "Goblin #1",
+        "init": 9,
+        "initDetail": {
+          "roll": 7,
+          "mod": 2
+        },
+        "conditions": [],
+        "dead": false,
+        "monster": {
+          "templateKey": "goblin",
+          "ac": 15,
+          "hp": {
+            "typical": 7,
+            "current": 6,
+            "temp": 0
+          },
+          "initMod": 2,
+          "xpEach": 50
+        }
+      },
+      {
+        "id": "m_mjnny6b2_4xh2g",
+        "type": "monster",
+        "ref": null,
+        "name": "Goblin #4",
+        "init": 9,
+        "initDetail": {
+          "roll": 7,
+          "mod": 2
+        },
+        "conditions": [
+          "Incapacitated"
+        ],
+        "dead": false,
+        "monster": {
+          "templateKey": "goblin",
+          "ac": 15,
+          "hp": {
+            "typical": 7,
+            "current": 5,
+            "temp": 0
+          },
+          "initMod": 2,
+          "xpEach": 50
+        }
+      },
+      {
+        "id": "m_mjnufqy9_p6edc",
+        "type": "monster",
+        "ref": null,
+        "name": "Wolf #2",
+        "init": 8,
+        "initDetail": {
+          "roll": 6,
+          "mod": 2
+        },
+        "conditions": [],
+        "dead": false,
+        "monster": {
+          "templateKey": "wolf",
+          "ac": 13,
+          "hp": {
+            "typical": 11,
+            "current": 11,
+            "temp": 0
+          },
+          "initMod": 2,
+          "xpEach": 50
+        }
+      },
+      {
+        "id": "p_robryn",
+        "type": "player",
+        "ref": "robryn",
+        "name": "Robryn / Robbie",
+        "init": 8,
+        "conditions": [],
+        "dead": false,
+        "monster": null,
+        "active": false,
+        "initDetail": {
+          "roll": 6,
+          "mod": 2
+        }
+      },
+      {
+        "id": "m_mjnufqy9_agsln",
+        "type": "monster",
+        "ref": null,
+        "name": "Wolf #1",
+        "init": 6,
+        "initDetail": {
+          "roll": 4,
+          "mod": 2
+        },
+        "conditions": [],
+        "dead": false,
+        "monster": {
+          "templateKey": "wolf",
+          "ac": 13,
+          "hp": {
+            "typical": 11,
+            "current": 11,
+            "temp": 0
+          },
+          "initMod": 2,
+          "xpEach": 50
+        }
+      },
+      {
+        "id": "p_mitch",
+        "type": "player",
+        "ref": "mitch",
+        "name": "Mitch / Mik-tal",
+        "init": 5,
+        "conditions": [
+          "Blessed"
+        ],
+        "dead": false,
+        "monster": null,
+        "active": false,
+        "initDetail": {
+          "roll": 3,
+          "mod": 2
+        }
+      },
+      {
+        "id": "p_ruby",
+        "type": "player",
+        "ref": "ruby",
+        "name": "Ruby / Marceillika",
+        "init": 1,
+        "conditions": [],
+        "dead": false,
+        "monster": null,
+        "active": false,
+        "initDetail": {
+          "roll": 1,
+          "mod": 0
+        }
+      }
+    ]
+  },
+  "notes": {
+    "shared": "",
+    "locations": [
+      "Elderkeep",
+      "Durni",
+      "Durniks",
+      "DurniksHouse",
+      "O",
+      "Or",
+      "Orc",
+      "Orchar",
+      "Orchard"
+    ],
+    "activeLocationId": "loc_mjjne2qs",
+    "summary": "",
+    "byLocation": {
+      "3": "",
+      "Elderkeep": "",
+      "Durni": "",
+      "Durniks": "",
+      "DurniksHouse": "",
+      "O": "",
+      "Or": "",
+      "Orc": "",
+      "Orchar": "",
+      "Orchard": "",
+      "D": "",
+      "Du": "",
+      "Dur": "",
+      "n": "",
+      "Unknown Location": "",
+      "d": "",
+      "Unknown Locatio": "",
+      "p": "",
+      "Durn": "",
+      "Durin": "",
+      "Duri": "",
+      "Durnik": "",
+      "Durnik'": "",
+      "Durnik's": "",
+      "Durnik's\\": "",
+      "Durnik'sj": "",
+      "Durnik'sjh": ""
+    },
+    "activeLocation": "3"
+  }
+}

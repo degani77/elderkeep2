@@ -1,0 +1,1338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Elderkeep HUD (Unified)</title>
+  <script src="/socket.io/socket.io.js"></script>
+
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#111a33; --card:#14204a; --muted:#a9b6d6; --text:#eef2ff;
+      --accent:#7c5cff; --good:#2ee59d; --warn:#ffcc66; --bad:#ff4d6d;
+      --line:rgba(255,255,255,.12); --shadow: 0 16px 42px rgba(0,0,0,.45); --r:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto;
+      background: radial-gradient(900px 520px at 30% -10%, rgba(124,92,255,.35), transparent 55%), var(--bg);
+      color:var(--text)
+    }
+    .wrap{max-width:1080px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+    a{color:inherit}
+
+    /* top bar */
+    #rolebar{
+      /* fixed so we can slide it away without leaving a big blank gap on mobile */
+      position:fixed; top:0; left:0; right:0; z-index:200;
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+      padding:10px 12px;
+      background:linear-gradient(to bottom, rgba(11,16,32,.96), rgba(11,16,32,.78));
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--line);
+    }
+    #rolebar{ transition: transform .2s ease; }
+    #rolebar.rbHidden{ transform: translateY(-110%); }
+    #rolebar .left, #rolebar .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+#dashPill{cursor:pointer}
+
+@media (max-width: 700px){
+  /* Two-row mobile rolebar: title on top row, navigation on second row */
+  #rolebar{padding:6px 8px; flex-direction:column; align-items:stretch; gap:6px;}
+  #rolebar .left{gap:8px; flex:0 0 auto; width:100%; justify-content:flex-start;}
+  #rolebar .right{gap:8px; flex:1 1 auto; width:100%; justify-content:flex-start; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch;}
+  .btn{padding:8px 10px; font-size:12px;}
+  .pill{padding:6px 8px;}
+}
+
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.04)
+    }
+    .pill b{letter-spacing:.2px}
+    .k{font-family:var(--mono); font-variant-numeric: tabular-nums}
+    .btn{
+      border:1px solid var(--line); background:rgba(255,255,255,.04);
+      color:var(--text); padding:10px 12px; border-radius:12px; cursor:pointer;
+      display:inline-flex; gap:8px; align-items:center; justify-content:center;
+      user-select:none; font-weight:900;
+      transition: transform .08s ease, background .15s ease;
+    }
+    .btn:active{transform:scale(.98)}
+    .btn.on{ background:rgba(124,92,255,.18); border-color:rgba(124,92,255,.55); }
+    .btn.good{ background:rgba(46,229,157,.12); }
+    .btn.bad{ background:rgba(255,77,109,.14); }
+    .btn.warn{ background:rgba(255,204,102,.14); }
+    .btn.accent{ background:rgba(124,92,255,.18); border-color:rgba(124,92,255,.55); }
+
+    select,input,textarea{
+      width:100%;padding:12px 12px;border-radius:14px;border:1px solid var(--line);
+      background:rgba(255,255,255,.04);color:var(--text);outline:none
+    }
+    textarea{min-height:120px;resize:vertical}
+
+    .panel{background:rgba(17,26,51,.62); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden}
+    .panel h2{
+      margin:0;padding:12px 12px;border-bottom:1px solid var(--line);
+      font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+      display:flex;justify-content:space-between;align-items:center;gap:10px
+    }
+    .content{padding:12px;display:flex;flex-direction:column;gap:10px}
+    .hint{font-size:12px;color:var(--muted)}
+    .tiny{font-size:12px;color:var(--muted)}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .row > *{flex:1; min-width:220px}
+
+    /* tabs */
+    .tabPage{display:none}
+    .tabPage.on{display:block}
+
+    /* --- Landing / campaign picker --- */
+    .landing{
+      position:fixed; inset:0; z-index:999;
+      display:flex; align-items:center; justify-content:center;
+      padding:18px;
+      background: radial-gradient(900px 520px at 30% -10%, rgba(124,92,255,.35), transparent 55%), rgba(5,7,14,.92);
+      backdrop-filter: blur(10px);
+    }
+    .landing.hidden{display:none}
+    .landingCard{
+      width:min(860px, 100%);
+      background:rgba(17,26,51,.82);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:24px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.55);
+      overflow:hidden;
+    }
+    .landingHead{padding:16px 16px 10px; border-bottom:1px solid var(--line); display:flex; gap:10px; align-items:baseline; justify-content:space-between; flex-wrap:wrap}
+    .landingTitle{font-size:18px; font-weight:1000; letter-spacing:.2px}
+    .landingSub{color:var(--muted); font-size:12px}
+    .landingBody{padding:16px; display:grid; grid-template-columns: 1.2fr .8fr; gap:12px}
+    @media (max-width: 880px){ .landingBody{grid-template-columns:1fr;} }
+    .landingBox{background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:18px; padding:12px}
+    .landingBox .tiny{margin-bottom:6px}
+    .landingRow{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .landingRow > *{flex:1; min-width:220px}
+
+    /* --- Encounter layout upgrades --- */
+    .encLayout{display:grid; grid-template-columns: minmax(360px, 1.15fr) minmax(320px, .85fr); gap:12px; align-items:start}
+    @media (max-width: 980px){ .encLayout{grid-template-columns:1fr;} }
+    .encCirclePanel{padding:12px}
+    .timeline.big{
+      position:relative;
+      width: min(72vh, 760px);
+      height: min(72vh, 760px);
+      margin: 0 auto;
+      border-radius:999px;
+    }
+
+    .encBelow{margin-top:12px}
+    .encTabRow{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center}
+    .encTabRow .btn{flex:0 0 auto; padding:8px 12px; min-width:140px}
+    .encBelowBody{
+      margin-top:10px;
+      padding:12px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.03);
+      max-height: 42vh;
+      overflow:auto;
+    }
+    .encActiveTitle{font-weight:1000;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    .encActiveName{font-weight:1000;font-size:18px;margin-top:6px}
+    .encActiveMeta{margin-top:6px;font-size:12px;color:rgba(255,255,255,.88)}
+    .encDeckRow{display:flex;gap:10px;flex-wrap:wrap}
+    .encDeckCard{
+      flex:1; min-width:220px;
+      padding:10px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(17,26,51,.38);
+    }
+    .encDeckCard.next{border-color: rgba(124,92,255,.55); background:rgba(124,92,255,.10)}
+
+    /* --- NPC tab --- */
+    .npcLayout{display:grid; grid-template-columns: minmax(280px,.85fr) minmax(360px,1.15fr); gap:12px; align-items:start}
+    @media (max-width: 980px){ .npcLayout{grid-template-columns:1fr;} }
+    .npcList{
+      display:flex; flex-direction:column; gap:8px;
+      max-height: 70vh; overflow:auto; padding-right:4px;
+    }
+    .npcRow{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:10px;
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:16px;
+      background:rgba(17,26,51,.38);
+      cursor:pointer;
+      transition: transform .08s ease, background .15s ease;
+    }
+    .npcRow:active{transform:scale(.99)}
+    .npcRow.on{border-color: rgba(124,92,255,.55); background:rgba(124,92,255,.10)}
+    .npcRow .l{display:flex; flex-direction:column; gap:2px}
+    .npcRow .n{font-weight:1000}
+    .npcRow .m{font-size:12px; color:var(--muted)}
+    .npcHero{
+      position:relative;
+      border-radius:22px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.03);
+    }
+    .npcHero img{width:100%; height:360px; object-fit:cover; display:block; background:rgba(255,255,255,.02)}
+    .npcOverlay{
+      position:absolute; left:0; right:0; bottom:0;
+      padding:12px;
+      background:linear-gradient(to top, rgba(5,7,14,.86), rgba(5,7,14,.0));
+    }
+    .npcOverlayTop{display:flex; align-items:flex-end; justify-content:space-between; gap:10px; flex-wrap:wrap}
+    .npcName{font-weight:1100; font-size:22px; letter-spacing:.2px}
+    .npcTitle{font-size:12px; color:rgba(255,255,255,.86)}
+    .npcStats{
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:flex-end;
+      font-family:var(--mono); font-variant-numeric: tabular-nums;
+    }
+    .npcStatPill{padding:6px 8px; border:1px solid rgba(255,255,255,.16); border-radius:999px; background:rgba(255,255,255,.06)}
+    .npcDetailGrid{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+    @media (max-width: 640px){ .npcDetailGrid{grid-template-columns:1fr;} }
+
+    /* NPC Edit modal tweaks (makes the edit form usable on smaller screens) */
+    .npcEditModal .row > *{ min-width:160px; }
+    @media (max-width: 520px){ .npcEditModal .row > *{ min-width:140px; } }
+    .npcEditModal textarea{ resize:vertical; }
+
+    /* NPC Edit modal: ensure full-height scrolling + usable controls (mobile Safari friendly) */
+    .modalBack.npcModal{ align-items:flex-start; overflow:auto; }
+    .modalBack.npcModal .modal{
+      margin:14px auto;
+      max-height: calc(100vh - 28px);
+      display:flex;
+      flex-direction:column;
+    }
+    .modalBack.npcModal #modalBody{
+      flex:1 1 auto;
+      max-height:none;
+      overflow:auto;
+      -webkit-overflow-scrolling:touch;
+    }
+    .npcEditModal{ min-width:0; }
+    .npcEditModal input,
+    .npcEditModal textarea,
+    .npcEditModal select{ width:100%; box-sizing:border-box; }
+    .npcEditModal input[type="checkbox"]{ width:auto; }
+
+    @media (max-width: 980px){
+      .timeline.big{ width: min(86vw, 640px); height: min(86vw, 640px); }
+    }
+    .token{
+      position:absolute;
+      width:64px;
+      height:64px;
+      border-radius:22px;
+      transform: translate(-50%, -50%);
+      border:1px solid rgba(255,255,255,.16);
+      background:rgba(0,0,0,.25);
+      overflow:visible;
+      cursor:pointer;
+      box-shadow: 0 12px 28px rgba(0,0,0,.35);
+    }
+    .token img{width:100%; height:100%; object-fit:cover; border-radius:22px; display:block}
+    .token.active{outline: 3px solid rgba(124,92,255,.55)}
+    .token.dead{opacity:.55; filter: grayscale(0.6)}
+    .token .miniBadge{
+      position:absolute; left:50%; bottom:-10px; transform:translateX(-50%);
+      font-family:var(--mono);
+      font-weight:950;
+      font-size:12px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.16);
+      background:rgba(11,16,32,.88);
+      box-shadow: 0 10px 18px rgba(0,0,0,.35);
+      pointer-events:none;
+    }
+    .tokenTag{
+      position:absolute;
+      left:72px;
+      top:50%;
+      transform:translateY(-50%);
+      width:min(280px, 34vw);
+      padding:10px 10px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(17,26,51,.78);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 18px 40px rgba(0,0,0,.45);
+    }
+    .tokenTag .ttName{font-weight:1000; font-size:13px; line-height:1.1}
+    .tokenTag .ttLine{margin-top:4px; font-size:12px; color:rgba(255,255,255,.88)}
+    .tokenTag .ttConds{margin-top:6px; font-size:12px; color:var(--muted); display:flex; gap:6px; flex-wrap:wrap}
+    .ttPill{display:inline-flex; gap:6px; align-items:center; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.03)}
+    .ttCtl{margin-top:8px; display:flex; gap:6px; flex-wrap:wrap}
+    .miniCtl{
+      padding:6px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.04);
+      color:rgba(255,255,255,.92);
+      font-weight:950;
+      font-size:12px;
+      cursor:pointer;
+    }
+    .miniCtl:active{transform:scale(.98)}
+    .miniCtl.bad{background:rgba(255,77,109,.14)}
+    .miniCtl.good{background:rgba(46,229,157,.12)}
+    .miniCtl.warn{background:rgba(255,204,102,.14)}
+
+    /* Party "away" */
+    .partyCard.away{opacity:.55; filter: grayscale(.35)}
+    .partyAwayTag{display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(255,204,102,.12); font-size:12px; font-weight:950}
+
+    /* Character HUD: new dashboard-like layout (keeps section order, reduces scroll) */
+    #pageHUD.on{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap:12px;
+      align-items:start;
+    }
+    #pageHUD.on .panel:first-child{ grid-column: 1 / -1; }
+    @media (max-width: 980px){
+      #pageHUD.on{ grid-template-columns: 1fr; }
+      #pageHUD.on .panel:first-child{ grid-column: auto; }
+    }
+
+    /* cards */
+    .list{display:flex;flex-direction:column;gap:10px}
+    .card{
+      background:rgba(20,32,74,.75); border:1px solid var(--line); border-radius:16px;
+      padding:12px; display:flex; gap:12px; align-items:flex-start;
+    }
+    .meta{flex:1;min-width:0}
+    .name{font-weight:950}
+    .monsterName{font-size:13px; font-weight:900}
+    @media (max-width:700px){ .monsterName{font-size:12px;} }
+    .sub{color:var(--muted);font-size:12px;margin-top:2px}
+
+    /* tags */
+    .tag{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid var(--line); background:rgba(255,255,255,.04);
+      color:rgba(255,255,255,.9); font-size:12px; font-weight:900;
+      white-space:nowrap;
+    }
+
+    /* thumb + condition overlay */
+    .thumb{width:56px;height:56px;border-radius:16px;border:1px solid var(--line); overflow:hidden; background:rgba(255,255,255,.06); position:relative; flex:0 0 auto}
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .condOverlay{ position:absolute; inset:0; pointer-events:none; opacity:.22; mix-blend-mode: screen; }
+    .condRing{ position:absolute; inset:-2px; border-radius:18px; pointer-events:none; border:2px solid rgba(255,255,255,.12); }
+    .thumb.condOn{ border-color: rgba(255,255,255,.22); }
+    .thumb.condOn .condRing{ border-color: var(--condColor, rgba(255,255,255,.18)); box-shadow: 0 0 0 3px rgba(0,0,0,.18) inset; }
+    .thumb.condOn .condOverlay{ background: var(--condColor, transparent); }
+
+    /* HP/XP bars */
+    .bar{
+      height:34px;border-radius:999px;background:rgba(255,255,255,.08);
+      overflow:hidden;border:1px solid rgba(255,255,255,.10); margin-top:8px; position:relative;
+    }
+    .bar.condHL{border-color:rgba(124,92,255,.55); box-shadow: 0 0 0 3px rgba(124,92,255,.10) inset;}
+    .bar > div{height:100%;background:var(--bad);width:50%}
+    .barText{
+      position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+      font-weight:950; font-family:var(--mono); font-size:12px;
+      color:rgba(255,255,255,.92); text-shadow: 0 2px 10px rgba(0,0,0,.55);
+      pointer-events:none; letter-spacing:.2px;
+    }
+
+    /* Mini bars (used in encounter circle center) */
+    .barMini{
+      height:16px;border-radius:999px;background:rgba(255,255,255,.08);
+      overflow:hidden;border:1px solid rgba(255,255,255,.10);
+      margin-top:8px; position:relative;
+    }
+    .barMini > div{height:100%;background:var(--bad);width:50%}
+    .barMini .barText{
+      font-size:10px;
+      letter-spacing:.12px;
+    }
+
+    /* AC badge + XP ring (from phone HUD) */
+    .acBadge{
+      width:76px;height:76px;border-radius:24px;
+      border:1px solid rgba(255,255,255,.16);
+      background: radial-gradient(circle at 30% 25%, rgba(124,92,255,.35), rgba(124,92,255,.10) 55%, rgba(0,0,0,.08) 100%);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      flex:0 0 auto;
+      box-shadow: 0 14px 30px rgba(0,0,0,.35);
+      cursor:pointer;
+      user-select:none;
+    }
+    .acBadge .lbl{font-size:10px;color:rgba(255,255,255,.75);letter-spacing:.14em;text-transform:uppercase}
+    .acBadge .val{font-size:26px;font-weight:1000;line-height:1;font-family:var(--mono)}
+    .acBadge .ico{font-size:14px;opacity:.9;margin-top:4px}
+
+    .xpRing{
+      width:74px;height:74px;border-radius:999px;
+      background:conic-gradient(rgba(46,229,157,.95) var(--pct), rgba(255,255,255,.10) 0);
+      border:1px solid rgba(255,255,255,.16);
+      display:flex;align-items:center;justify-content:center;
+      flex:0 0 auto;
+      box-shadow: 0 14px 30px rgba(0,0,0,.35);
+    }
+    .xpRing .inner{
+      width:62px;height:62px;border-radius:999px;background:rgba(11,16,32,.88);
+      border:1px solid rgba(255,255,255,.10);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;
+    }
+    .xpRing .lvl{font-weight:1000;font-size:18px;font-family:var(--mono)}
+
+    .xpMiniBtns{display:flex;gap:6px}
+    .btn.xpMini{
+      padding:6px 8px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:1000;
+      background:rgba(46,229,157,.10);
+      border-color:rgba(46,229,157,.25);
+    }
+
+    .btn.condMini{
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:1000;
+      background:rgba(124,92,255,.10);
+      border-color:rgba(124,92,255,.30);
+    }
+
+    /* avatar upload button */
+    .thumbBtn{
+      position:absolute;
+      right:6px;
+      top:6px;
+      width:28px;
+      height:28px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.18);
+      background:rgba(0,0,0,.55);
+      color:rgba(255,255,255,.95);
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:14px;
+    }
+    .thumbFile{display:none}
+
+    /* Skills: compact grid */
+    .skillGrid{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(190px, 1fr));
+      gap:8px;
+    }
+    .skillItem{
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      padding:8px 10px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:rgba(20,32,74,.65);
+    }
+    .skillItem .left{min-width:0}
+    .skillItem .nm{font-weight:950}
+    .skillItem .sub{color:var(--muted);font-size:12px;margin-top:2px}
+    .skillItem .right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+    @media (max-width: 960px){
+      .skillGrid{grid-template-columns: repeat(2, minmax(180px, 1fr));}
+    }
+    @media (max-width: 720px){
+      .skillGrid{grid-template-columns: 1fr;}
+    }
+
+
+    /* Party: compact grid (fit iPhone) */
+    .partyGrid{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap:8px;
+    }
+    .partyCard{
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:rgba(20,32,74,.65);
+      padding:7px;
+      cursor:pointer;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-height:78px;
+    }
+    .partyTop{display:flex; gap:8px; align-items:center;}
+    .partyAvatar{
+      width:34px;height:34px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.16);
+      overflow:hidden; background:rgba(255,255,255,.06);
+      flex:0 0 auto;
+    }
+    .partyAvatar img{width:100%;height:100%;object-fit:cover;display:block}
+    .partyName{font-weight:950;font-size:12px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .partyMeta{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .partyConds{display:flex; gap:4px; flex-wrap:wrap; align-items:center; min-height:14px;}
+    .partyCondPill{
+      display:inline-flex; gap:4px; align-items:center;
+      padding:2px 6px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(0,0,0,.18);
+      font-size:11px; font-weight:900;
+    }
+    .partyCard.condOn{
+      border-color: rgba(46,229,157,.45);
+      box-shadow: 0 0 0 2px rgba(46,229,157,.12), 0 18px 44px rgba(0,0,0,.35);
+    }
+    .partyHpRow{display:flex; justify-content:space-between; align-items:center; gap:6px}
+    .partyHpTxt{font-family:var(--mono); font-size:11px; font-weight:950}
+    .partyHpBar{
+      height:12px;border-radius:999px; overflow:hidden;
+      background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.10);
+    }
+    .partyHpBar > div{height:100%; background:var(--bad); width:50%}
+    .partyBadgeRow{display:flex; justify-content:space-between; align-items:center; gap:6px}
+    .partyAC{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:3px 6px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04);
+      font-size:11px;font-weight:950;font-family:var(--mono);
+    }
+    /* Keep 3-across on iPhone so all 6 PCs fit without scrolling. */
+    @media (max-width: 520px){ .partyGrid{grid-template-columns: repeat(3, minmax(0, 1fr)); gap:6px;} .partyCard{min-height:74px; padding:6px; gap:5px;} }
+    @media (max-width: 380px){ .partyGrid{grid-template-columns: repeat(2, minmax(0, 1fr));} }
+
+
+    /* encounter tracker circle */
+    .timeline{
+      position:relative;
+      width:min(360px, 92vw);
+      height:min(360px, 92vw);
+      margin:0 auto;
+      border:1px solid var(--line);
+      border-radius:999px;
+      background: radial-gradient(circle at 30% 25%, rgba(124,92,255,.18), rgba(0,0,0,.14) 55%, rgba(0,0,0,.24) 100%);
+      overflow:hidden;
+      box-shadow: 0 18px 44px rgba(0,0,0,.45);
+    }
+    .timeline .circleRing{
+      position:absolute; inset:14px;
+      border-radius:999px;
+      border:1px dashed rgba(255,255,255,.18);
+      opacity:.85;
+      pointer-events:none;
+    }
+    .timeline .circleCenter{
+      position:absolute; inset:0;
+      display:flex; align-items:center; justify-content:center;
+      pointer-events:none;
+      text-align:center;
+      padding:22px;
+    }
+    .token{
+      position:absolute;
+      width:60px; height:60px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04);
+      display:flex; align-items:center; justify-content:center;
+      overflow:hidden; cursor:pointer;
+      transform:translate(-50%,-50%);
+      box-shadow: 0 10px 24px rgba(0,0,0,.35);
+    }
+    .token img{width:100%;height:100%;object-fit:cover;display:block}
+    @keyframes tokenPulse{
+      0%{ box-shadow: 0 0 0 0 rgba(46,229,157,.22), 0 10px 24px rgba(0,0,0,.35); }
+      60%{ box-shadow: 0 0 0 10px rgba(46,229,157,0), 0 12px 28px rgba(0,0,0,.38); }
+      100%{ box-shadow: 0 0 0 0 rgba(46,229,157,0), 0 10px 24px rgba(0,0,0,.35); }
+    }
+    .token.active{
+      outline:4px solid rgba(46,229,157,.80);
+      border-color:rgba(46,229,157,.95);
+      transform:translate(-50%,-50%) scale(1.10);
+      animation: tokenPulse 1.35s ease-in-out infinite;
+    }
+    .token.active::after{
+      content:"";
+      position:absolute; inset:-8px;
+      border-radius:999px;
+      border:1px solid rgba(46,229,157,.35);
+      background: radial-gradient(circle, rgba(46,229,157,.18), rgba(46,229,157,0) 70%);
+      pointer-events:none;
+    }
+    .token.dead{filter:grayscale(1); opacity:.55}
+    .token.bloodied{outline:3px solid rgba(255,204,102,.25); border-color:rgba(255,204,102,.7)}
+    .token.hiddenEnt{opacity:.28; filter:grayscale(1); border-style:dashed}
+    .token.hiddenEnt::before{
+      content:"👁";
+      position:absolute;
+      top:-10px;
+      left:-10px;
+      width:22px;
+      height:22px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:14px;
+      border-radius:999px;
+      background:rgba(0,0,0,.55);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow: 0 10px 18px rgba(0,0,0,.35);
+      pointer-events:none;
+    }
+    .miniBadge{
+      position:absolute; right:6px; bottom:6px;
+      padding:2px 6px; border-radius:999px;
+      background:rgba(0,0,0,.65); border:1px solid var(--line);
+      font-size:11px; color:var(--text); font-family:var(--mono);
+    }
+    .condDots{
+      position:absolute; left:6px; bottom:6px;
+      display:flex; gap:4px; align-items:center;
+      padding:3px 6px; border-radius:999px;
+      background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.12);
+      max-width:50px; overflow:hidden;
+    }
+    .condDot{font-size:12px; line-height:1}
+
+    /* chips */
+    .chip{
+      display:inline-flex; gap:8px; align-items:center; padding:8px 10px;
+      border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.04);
+      cursor:pointer; user-select:none; font-weight:900;
+    }
+    .chip.on{border-color:rgba(124,92,255,.55); background:rgba(124,92,255,.18)}
+    .chips{display:flex;gap:8px;flex-wrap:wrap}
+
+    /* slot dots */
+    .slotDot{
+      width:34px;height:34px;border-radius:999px;
+      border:1px solid var(--line); background:rgba(255,255,255,.04);
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; user-select:none; font-weight:900; font-family:var(--mono);
+    }
+    .slotDot.used{ background:rgba(124,92,255,.18); border-color:rgba(124,92,255,.55); }
+
+    /* gear */
+    .gearSil{
+      border:1px solid var(--line); border-radius:18px; background:rgba(0,0,0,.12);
+      padding:12px; position:relative; min-height:320px;
+    }
+    .silShape{
+      width:180px; height:280px; margin:0 auto;
+      opacity:.9;
+      background: linear-gradient(to bottom, rgba(255,255,255,.14), rgba(255,255,255,.06));
+      border-radius:999px;
+    }
+    .gearSlot{
+      position:absolute; transform:translate(-50%,-50%);
+      padding:8px 10px; border-radius:999px;
+      border:1px solid var(--line); background:rgba(20,32,74,.78);
+      font-size:12px; font-weight:900; cursor:pointer; white-space:nowrap;
+    }
+    .gearSlot.small{font-size:11px;padding:6px 8px}
+    .gearSlot.filled{border-color:rgba(46,229,157,.5)}
+    .gearList{display:flex;flex-direction:column;gap:10px}
+    .gearRow{
+      border:1px solid var(--line); border-radius:16px;
+      background:rgba(20,32,74,.65); padding:10px; cursor:pointer;
+    }
+    .gearRowTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .gearLbl{font-weight:950}
+    .gearVal{margin-top:6px;color:rgba(255,255,255,.88);font-size:13px;white-space:pre-wrap}
+    .gearEmpty{margin-top:6px;color:var(--muted);font-size:12px}
+
+    /* modal */
+    .modalBack{
+      position:fixed; inset:0; background:rgba(0,0,0,.55);
+      display:none; align-items:center; justify-content:center; z-index:300;
+      padding:14px;
+    }
+    .modalBack.on{display:flex}
+    .modal{
+      width:min(740px, 100%); border-radius:18px; border:1px solid var(--line);
+      background:rgba(17,26,51,.95); box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .modal header{
+      border-bottom:1px solid var(--line);
+      padding:12px; display:flex; align-items:center; justify-content:space-between;
+    }
+    .modal .body{padding:12px;display:flex;flex-direction:column;gap:10px}
+
+    @media (max-width: 860px){
+      .row > *{min-width: 160px}
+    }
+  
+    .redundant{display:none !important;}
+    body.hasBg{
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    body.hasBg::before{
+      content:"";
+      position:fixed; inset:0;
+      background: rgba(11,16,32,.75);
+      pointer-events:none;
+    }
+
+  /* --- v10 patches: layout + modal + encounter --- */
+  /* Skills list: allow horizontal scroll instead of clipping (desktop + mobile) */
+#skillsList{
+  display:block;
+  overflow-x:auto;
+  overflow-y:visible;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:6px;
+}
+#skillsList .skillGrid{
+  /* expand beyond container when needed so the parent can scroll horizontally */
+  width:max-content;
+  min-width:100%;
+}
+#skillsList .card{ margin:0; }
+.modalCard{ max-height:82vh; overflow:hidden; }
+#modalBody{ max-height:70vh; overflow:auto; -webkit-overflow-scrolling:touch; }
+.thumb.imgOnly, .token.imgOnly{ background:transparent !important; }
+.token.imgOnly img, .thumb.imgOnly img{ background:transparent !important; }
+.hpBarRed{ height:10px; border-radius:999px; background:rgba(255,255,255,.12); overflow:hidden; }
+.hpBarRed > div{ height:100%; width:50%; background:rgba(255,77,109,.85); }
+
+</style>
+</head>
+
+<body>
+  <!-- Landing page: choose active campaign (room) -->
+  <div class="landing hidden" id="landing">
+    <div class="landingCard">
+      <div class="landingHead">
+        <div>
+          <div class="landingTitle">Elderkeep DMHub</div>
+          <div class="landingSub">Pick a campaign (room) to load the HUD / Encounter / Party dashboard.</div>
+        </div>
+        <div class="landingSub">Tip: each campaign is its own saved + synced room code.</div>
+      </div>
+      <div class="landingBody">
+        <div class="landingBox">
+          <div class="tiny">Select campaign</div>
+          <div class="landingRow">
+            <select id="campaignSelect"></select>
+            <button class="btn accent" id="btnEnterCampaign">Enter</button>
+          </div>
+          <div class="hint" style="margin-top:8px">Your last-used campaign will be preselected. You can always switch later.</div>
+        </div>
+        <div class="landingBox">
+          <div class="tiny">Create new campaign</div>
+          <div class="landingRow">
+            <input id="campaignNew" placeholder="e.g., elderkeep-arc2" />
+            <button class="btn" id="btnCreateCampaign">Create</button>
+          </div>
+          <div class="hint" style="margin-top:8px">Use short codes (letters, numbers, dashes). This becomes the room code for sync.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rolebar">
+    <div class="left">
+      <span class="pill" id="dashPill" title="Click to rename campaign"><b id="dashName">Elderkeep</b> <span class="tiny">Dashboard</span></span>
+      <!-- Hidden status pills (keep nodes so app.js can update without errors) -->
+      <span class="pill redundant">Room <span class="k" id="roomLabel">local</span></span>
+      <span class="pill redundant">Sync <span class="k" id="syncLabel">local</span></span>
+    </div>
+
+    <div class="right">
+      <button class="btn" id="btnMainMenu">Campaigns</button>
+
+      <span class="pill">
+        <button class="btn" id="btnPlayerRole">Player</button>
+        <button class="btn" id="btnDMRole">DM</button>
+      </span>
+
+      <span class="pill" id="sectionTabs">
+        <button class="btn" id="btnHUD">Character</button>
+        <button class="btn" id="btnEncounter">Combat</button>
+        <button class="btn" id="btnNPC">NPC</button>
+      </span>
+
+      <button class="btn" id="btnParty">Party</button>
+      <button class="btn" id="btnMap">Map</button>
+      <input id="mapFile" type="file" accept="image/*" style="display:none"/>
+      <button class="btn" id="btnGuide">Guide</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- HUD -->
+    <section class="tabPage on" id="pageHUD">
+
+      <div class="panel">
+        <h2>
+          <span>Character</span>
+          <span class="tiny" id="connStatus">offline/local</span>
+        </h2>
+        <div class="content">
+
+          <div class="row">
+            <div>
+              <div class="tiny">Active Character</div>
+              <select id="charSelect"></select>
+
+            <div class="row" style="margin-top:8px">
+              <button class="btn" id="addPcBtn">➕ Add Character</button>
+              <button class="btn" id="managePcBtn">⚙️ Manage</button>
+            </div>
+
+            </div>
+
+            <div>
+              <div class="tiny">Room Code</div>
+              <input id="roomInput" placeholder="e.g., elderkeep-01"/>
+              <div class="row" style="margin-top:8px">
+                <button class="btn accent" id="btnJoinRoom">Join</button>
+                <button class="btn" id="btnExport">Export</button>
+                <button class="btn" id="btnImport">Import</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="charHeaderCard"></div>
+
+          <div class="row">
+            <div><div class="tiny">Name</div><input id="charName"></div>
+            <div><div class="tiny">Class</div><input id="charClass"></div>
+            <div><div class="tiny">Race</div><input id="charRace"></div>
+          </div>
+
+          <div class="row">
+            <div><div class="tiny">Subclass</div><input id="charSubclass" placeholder="e.g., Hexblade / Circle of the Moon"></div>
+            <div style="flex:2; min-width:220px">
+              <div class="tiny">Feats</div>
+              <textarea id="charFeats" style="min-height:72px" placeholder="e.g., Lucky; Fey Touched; Sharpshooter"></textarea>
+            </div>
+          </div>
+
+          <div class="row">
+            <div><div class="tiny">Level</div><input id="charLevel" type="number" min="1" step="1"></div>
+            <div><div class="tiny">Armor Class</div><input id="charAC" type="number" min="0" step="1"></div>
+            <div><div class="tiny">Proficiency Bonus</div><input id="profBonus" type="number" step="1"></div>
+          </div>
+
+          <div>
+            <div class="tiny">Notes</div>
+            <textarea id="charNotes" placeholder="General character notes..."></textarea>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="panel redundant">
+        <h2><span>XP</span><span class="tiny">quick add</span></h2>
+        <div class="content">
+          <div class="row">
+            <div><div class="tiny">XP</div><input id="xpCurrent" type="number" step="1"></div>
+            <div style="flex:0 0 auto;min-width:160px"><div class="tiny">&nbsp;</div><button class="btn" id="xpMinus25">-25</button></div>
+            <div style="flex:0 0 auto;min-width:160px"><div class="tiny">&nbsp;</div><button class="btn" id="xpPlus25">+25</button></div>
+            <div style="flex:0 0 auto;min-width:160px"><div class="tiny">&nbsp;</div><button class="btn" id="xpPlus50">+50</button></div>
+            <div style="flex:0 0 auto;min-width:160px"><div class="tiny">&nbsp;</div><button class="btn" id="xpPlus100">+100</button></div>
+          </div>
+          <div class="bar">
+            <div id="xpBarFill" style="background:rgba(46,229,157,.65);width:0%"></div>
+            <div class="barText" id="xpBarText">0/0 to next</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel redundant">
+        <h2><span>HP</span><span class="tiny" id="hpEffText">Effective HP: —</span></h2>
+        <div class="content">
+          <div class="row">
+            <div><div class="tiny">Current</div><input id="hpCurrent" type="number" step="1"></div>
+            <div><div class="tiny">Max</div><input id="hpMax" type="number" min="1" step="1"></div>
+            <div><div class="tiny">Temp</div><input id="hpTemp" type="number" step="1"></div>
+          </div>
+
+          <div class="row">
+            <button class="btn bad" id="hpDown">-1</button>
+            <button class="btn good" id="hpUp">+1</button>
+          </div>
+
+          <div class="bar">
+            <div id="hpBarFill" style="width:0%"></div>
+            <div class="barText" id="hpBarText">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2><span>Main Attack</span><span class="tiny">roll</span></h2>
+        <div class="content">
+          <div class="row" style="justify-content:flex-end;gap:8px;margin-bottom:8px">
+            <button class="btn" id="maAdd">Add Main Attack</button>
+          </div>
+          <div class="row">
+            <div><div class="tiny">Weapon</div><input id="maWeapon" placeholder="Shortsword"></div>
+            <div><div class="tiny">Atk Bonus</div><select id="maAtkBonusSel"></select></div>
+            <div><div class="tiny">Dmg Bonus</div><select id="maDmgBonusSel"></select></div>
+          </div>
+
+          <div class="row">
+            <div><div class="tiny">Damage Dice</div><select id="maDmgDiceSel"></select></div>
+            <div id="maDmgDiceCustomWrap" style="display:none">
+              <div class="tiny">Custom Dice</div>
+              <input id="maDmgDiceCustom" placeholder="e.g., 2d6+3">
+            </div>
+          </div>
+
+          <div class="row">
+            <button class="btn" id="maRollToHit">Roll To-Hit</button>
+            <button class="btn" id="maRollDamage">Roll Damage</button>
+            <button class="btn accent" id="maRollBoth">Roll Both</button>
+            <button class="btn" id="maSave">Save</button>
+          </div>
+
+          <div class="hint" id="maOut"></div>
+
+          <div id="ma2Wrap" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.10)">
+            <h3 style="margin:0 0 10px;font-size:14px">Main Attack 2</h3>
+            <div class="row">
+              <div><div class="tiny">Weapon</div><input id="ma2Weapon" placeholder="Longbow"></div>
+              <div><div class="tiny">Atk Bonus</div><select id="ma2AtkBonusSel"></select></div>
+              <div><div class="tiny">Dmg Bonus</div><select id="ma2DmgBonusSel"></select></div>
+            </div>
+
+            <div class="row">
+              <div><div class="tiny">Damage Dice</div><select id="ma2DmgDiceSel"></select></div>
+              <div id="ma2DmgDiceCustomWrap" style="display:none">
+                <div class="tiny">Custom Dice</div>
+                <input id="ma2DmgDiceCustom" placeholder="e.g., 2d6+3">
+              </div>
+            </div>
+
+            <div class="row">
+              <button class="btn" id="ma2RollToHit">Roll To-Hit</button>
+              <button class="btn" id="ma2RollDamage">Roll Damage</button>
+              <button class="btn accent" id="ma2RollBoth">Roll Both</button>
+              <button class="btn" id="ma2Save">Save</button>
+            </div>
+
+            <div class="hint" id="ma2Out"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2><span>Spells</span><span class="tiny">search + add + details</span></h2>
+        <div class="content">
+          <div class="row">
+            <div><div class="tiny">Search</div><input id="spellSearch" placeholder="magic missile..."></div>
+            <div><div class="tiny">Pick</div><select id="spellPick"></select></div>
+            <div style="flex:0 0 auto;min-width:240px">
+              <div class="tiny">&nbsp;</div>
+              <div class="row" style="justify-content:flex-end;gap:8px">
+                <button class="btn" id="spellCustomBtn">Custom</button>
+                <button class="btn accent" id="spellAddBtn">Add</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="box-shadow:none">
+            <h2><span>Cantrips</span></h2>
+            <div class="content"><div class="list" id="cantripsList"></div></div>
+          </div>
+
+          <div class="panel" style="box-shadow:none">
+            <h2><span>Spells</span></h2>
+            <div class="content"><div class="list" id="spellsList"></div></div>
+          </div>
+
+          <!-- Inline spell slot dots (shown when relevant) -->
+          <div id="slotsInline"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2><span>Abilities</span><span class="tiny">edit scores</span></h2>
+        <div class="content">
+          <div class="row" id="abilitiesRow"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2><span>Skills</span><span class="tiny">toggle proficiency</span></h2>
+        <div class="content">
+          <div class="list" id="skillsList"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2><span>Conditions</span><span class="row" style="justify-content:flex-end;gap:8px"><button class="btn" id="pcCondClear">Clear</button></span></h2>
+        <div class="content">
+          <div class="hint" id="pcCondActive"><b>Active:</b> —</div>
+          <div class="chips" id="pcConds" style="display:none"></div>
+        </div>
+      </div>
+      <div class="panel" id="slotsPanel">
+        <h2><span>Spell Slots</span><span class="tiny">click dots</span></h2>
+        <div class="content">
+          <div class="row">
+            <button class="btn" id="addL1">Add L1=2</button>
+            <button class="btn" id="addL2">Add L2=2</button>
+          </div>
+          <div id="slotsBox"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2><span>Gear</span><span class="tiny">tap slot to edit</span></h2>
+        <div class="content" id="gearWrap"></div>
+      </div>
+
+      <div class="panel">
+        <h2><span>Items</span><span class="tiny">focus-safe</span></h2>
+        <div class="content">
+          <textarea id="itemsText" placeholder="Inventory, consumables, special items..."></textarea>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- COMBAT -->
+    <section class="tabPage" id="pageEncounter">
+
+      <div class="panel">
+        <h2><span>Combat Tracker</span><span class="tiny">turn order + conditions</span></h2>
+        <div class="content">
+
+          <div class="encLayout">
+            <!-- Left: the big tracker circle -->
+            <div class="panel encCirclePanel" style="box-shadow:none">
+              <h2><span>Turn Ring</span><span class="tiny">click a token to inspect + edit</span></h2>
+              <div class="content">
+                <div class="timeline big" id="timeline">
+                  <div class="circleRing"></div>
+                  <div class="circleCenter" id="circleCenter"></div>
+                </div>
+
+
+                <div class="encBelow">
+                  <div class="encTabRow">
+                    <button class="btn accent" id="encTabActive">Active Turn</button>
+                    <button class="btn" id="encTabDeck">On Deck</button>
+                  </div>
+                  <div id="encActiveTurn" class="encBelowBody"></div>
+                  <div id="encOnDeck" class="encBelowBody" style="display:none"></div>
+                </div>
+
+</div>
+
+                <div class="row" style="margin-top:12px">
+                  <button class="btn" id="btnPrevTurn">◀ Prev</button>
+                  <button class="btn good" id="btnNextTurn">Next ▶</button>
+                  <button class="btn" id="btnSortInit">Sort</button>
+                  <button class="btn" id="btnHideAllMonsters" style="display:none">Hide Monsters</button>
+                  <button class="btn" id="btnRevealAllMonsters" style="display:none">Reveal Monsters</button>
+                  <button class="btn" id="btnEncounterSaves" style="display:none">Encounters</button>
+                  <button class="btn bad" id="btnClearEncounter">Clear</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: selected combatant + DM tools -->
+            <div>
+              <div class="panel" style="box-shadow:none" id="encDockPanel">
+                <h2><span>Selected</span><span class="tiny" id="encDockHint">monster/PC details + controls</span></h2>
+                <div class="content" id="encDock"></div>
+              </div>
+
+              <div class="panel" style="box-shadow:none">
+                <h2><span>My Initiative</span><span class="tiny">player tools</span></h2>
+                <div class="content">
+                  <div class="row">
+                    <button class="btn" id="rollMine">🎲 Roll Mine</button>
+                    <input id="mineInp" type="number" placeholder="Set init…">
+                    <button class="btn accent" id="setMineBtn">Set</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel" id="dmControlsPanel" style="display:none; box-shadow:none">
+                <h2><span>DM Controls</span><span class="tiny">add monsters / party / roll init</span></h2>
+                <div class="content">
+              <div class="row" style="gap:8px;flex-wrap:wrap">
+                <div style="flex:2;min-width:240px">
+                  <div class="tiny">Search</div>
+                  <input id="mSearch" placeholder="Search SRD monsters (goblin, dragon, etc)" />
+                </div>
+                <div style="flex:1;min-width:160px">
+                  <div class="tiny">Type</div>
+                  <select id="mTypeFilter">
+                    <option value="">All Types</option>
+                  </select>
+                </div>
+                <div style="flex:0 0 140px">
+                  <div class="tiny">CR</div>
+                  <select id="mCrFilter">
+                    <option value="">All CR</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Live search results (click to apply preset) -->
+              <div id="mSearchResults" class="hint" style="margin-top:6px"></div>
+
+              <div class="row">
+                <div>
+                  <div class="tiny">Preset</div>
+                  <select id="mPreset">
+                    <option value="">— Custom —</option>
+                  </select>
+                </div>
+                <div><div class="tiny">Monster Name</div><input id="mName" placeholder="Blightling Scout"></div>
+                <div><div class="tiny">Qty</div><input id="mQty" type="number" min="1" step="1" value="1"></div>
+              </div>
+
+              <div class="row">
+                <div><div class="tiny">HP</div><input id="mHP" type="number" min="1" step="1" value="8"></div>
+                <div><div class="tiny">AC</div><input id="mAC" type="number" min="0" step="1" value="12"></div>
+                <div><div class="tiny">Init Mod</div><input id="mInitMod" type="number" step="1" value="1"></div>
+                <div><div class="tiny">Speed</div><input id="mSpeed" placeholder="30 ft."/></div>
+              </div>
+
+              <div class="row">
+                <div><div class="tiny">Size</div><input id="mSize" placeholder="Medium"/></div>
+                <div><div class="tiny">Type</div><input id="mType" placeholder="humanoid"/></div>
+                <div><div class="tiny">Alignment</div><input id="mAlignment" placeholder="neutral evil"/></div>
+                <div><div class="tiny">CR</div><input id="mCR" placeholder="1/4"/></div>
+              </div>
+
+              <div class="row">
+                <div><div class="tiny">STR</div><input id="mStr" type="number" step="1"/></div>
+                <div><div class="tiny">DEX</div><input id="mDex" type="number" step="1"/></div>
+                <div><div class="tiny">CON</div><input id="mCon" type="number" step="1"/></div>
+                <div><div class="tiny">INT</div><input id="mInt" type="number" step="1"/></div>
+                <div><div class="tiny">WIS</div><input id="mWis" type="number" step="1"/></div>
+                <div><div class="tiny">CHA</div><input id="mCha" type="number" step="1"/></div>
+              </div>
+
+              <div class="row">
+                <div style="flex:2"><div class="tiny">Notes / Abilities</div><input id="mNotes" placeholder="Traits, actions, spells... (auto-fills from SRD)"></div>
+                <div style="flex:1"><div class="tiny">Image URL</div><input id="mImg" placeholder="https://.../monster.png"></div>
+              </div>
+
+              <div class="panel" style="box-shadow:none; margin-top:10px">
+                <h2><span>Custom Stat Block</span><span class="tiny">traits / actions / spells</span></h2>
+                <div class="content">
+                  <div class="hint" style="margin-bottom:8px">
+                    These are used for <b>custom monsters</b> (Preset = — Custom —) and will show up in the same <b>Skills</b>/<b>Actions</b> views as SRD monsters when you click a monster in the encounter.
+                    For best results, use one ability per paragraph like: <b>Multiattack:</b> makes two attacks.
+                  </div>
+                  <div class="row" style="align-items:flex-start;gap:10px;flex-wrap:wrap">
+                    <div style="flex:1;min-width:220px">
+                      <div class="tiny">Traits / Features (incl. Spellcasting)</div>
+                      <textarea id="mTraits" placeholder="Keen Smell: The blightling has advantage on Wisdom (Perception) checks that rely on smell.\n\nSpellcasting: The blightling is a 3rd-level spellcaster..." style="min-height:120px"></textarea>
+                    </div>
+                    <div style="flex:1;min-width:220px">
+                      <div class="tiny">Actions</div>
+                      <textarea id="mActions" placeholder="Scimitar: Melee Weapon Attack: +4 to hit...\n\nShortbow: Ranged Weapon Attack: +4 to hit..." style="min-height:120px"></textarea>
+                    </div>
+                    <div style="flex:1;min-width:220px">
+                      <div class="tiny">Spells (optional separate list)</div>
+                      <textarea id="mSpells" placeholder="Cantrips (at will): thorn whip, poison spray\n1st level (4 slots): entangle, shield\n2nd level (2 slots): spike growth" style="min-height:120px"></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <button class="btn accent" id="btnAddMonster">Add Monster(s)</button>
+                <button class="btn" id="btnAddParty">Add Party</button>
+                <button class="btn" id="btnEnsurePCs">Ensure PCs</button>
+                <button class="btn warn" id="btnRollInitAll">Roll Init All</button>
+              </div>
+
+              <div class="hint">Tip: pick a preset → tweak any fields → add. Stats are stored on the monster entry and shown to DM.</div>
+</div>
+            </div>
+
+              <div class="panel" style="box-shadow:none">
+                <h2><span>Combatants</span><span class="tiny">quick list</span></h2>
+                <div class="content">
+                  <div class="list" id="combatantList"></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- NPC -->
+    <section class="tabPage" id="pageNPC">
+
+      <div class="panel">
+        <h2><span>NPC Board</span><span class="tiny">roleplay encounters + reusable library</span></h2>
+        <div class="content">
+
+          <div class="npcLayout">
+
+            <!-- Left: library -->
+            <div>
+              <div class="row" style="gap:10px;align-items:flex-end">
+                <div style="flex:2;min-width:220px">
+                  <div class="tiny">Search</div>
+                  <input id="npcSearch" placeholder="Search NPCs (name, tags, notes)" />
+                </div>
+                <div style="flex:1;min-width:160px">
+                  <div class="tiny">Filter</div>
+                  <select id="npcFilter">
+                    <option value="all">All NPCs</option>
+                    <option value="scene">In Scene</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row" style="gap:10px">
+                <button class="btn accent" id="btnNpcNew">➕ New NPC</button>
+                <button class="btn" id="btnNpcReload">Reload</button>
+              </div>
+
+              <div class="npcList" id="npcList"></div>
+            </div>
+
+            <!-- Right: detail -->
+            <div>
+              <div id="npcDetail"></div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- PARTY -->
+    <section class="tabPage" id="pageParty">
+
+      <div class="panel">
+        <h2><span>Party Overview</span><span class="tiny">synced character sheets</span></h2>
+        <div class="content">
+          <div class="list" id="partyList"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2><span>Shared Notes</span><span class="tiny">saved + synced to room</span></h2>
+        <div class="content">
+          <div class="hint">These notes are shared for the room and sync to everyone.</div>
+          <textarea id="notesText" style="min-height:40vh" placeholder="Story notes, clues, important NPC names, magic items, quest threads..."></textarea>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- MAP -->
+
+    <section class="tabPage" id="pageMap">
+      <div class="panel">
+        <h2><span>Map</span><span class="sub">Shared map image (1 at a time)</span></h2>
+        <div class="content">
+          <div class="row" style="gap:8px; flex-wrap:wrap;">
+            <button class="btn" id="btnMapUpload">Upload / Replace Map</button>
+            <button class="btn" id="btnMapClear" title="Remove current map">Clear Map</button>
+          </div>
+          <div class="hint" style="margin-top:8px">Uploads sync to everyone in the room.</div>
+          <div style="margin-top:10px">
+            <img id="mapImg" alt="Map" style="width:100%; max-height:70vh; object-fit:contain; border-radius:14px; border:1px solid rgba(255,255,255,.12); display:none"/>
+            <div id="mapEmpty" class="hint">No map uploaded yet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GUIDE -->
+    <section class="tabPage" id="pageGuide">
+
+      <div class="panel">
+        <h2><span>Guide</span><span class="tiny">skill search + turn help</span></h2>
+        <div class="content">
+
+          <div class="card">
+            <div class="meta">
+              <div class="name">Skill Suggest</div>
+              <div class="sub">Type what you’re trying to do → suggested skill + DC ideas.</div>
+              <input id="guideSearch" placeholder="e.g., slide under, convince guard, spot traps, sneak past..." />
+              <div class="hint">Tip: short phrases work best.</div>
+              <div class="row">
+                <button class="btn accent" id="btnGuideSearch">Search</button>
+                <button class="btn" id="btnGuideRandom">Random</button>
+              </div>
+              <div class="list" id="guideResults" style="margin-top:10px"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="meta">
+              <div class="name">Quick Turn Guide</div>
+              <div class="sub">Your default loop:</div>
+              <div class="hint">
+                1) <b>Move</b> (up to speed; you can split movement)<br/>
+                2) <b>Action</b> (attack / cast / dash / disengage / dodge / help / hide / search / use object)<br/>
+                3) <b>Bonus Action</b> (only if a feature/spell says so)<br/>
+                4) <b>Reaction</b> (1/round; opportunity attack, Shield, etc.)<br/>
+                5) End turn → DM advances initiative.<br/>
+                <b>Tip:</b> coordinate turns with an ally (setup + payoff).
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="meta">
+              <div class="name">Action Guide</div>
+              <div class="hint">
+                <b>Attack</b>: roll to hit (d20 + bonus) vs AC, then damage.<br/>
+                <b>Dash</b>: double your movement this turn.<br/>
+                <b>Disengage</b>: no opportunity attacks from creatures you can see this turn.<br/>
+                <b>Dodge</b>: attackers have disadvantage; DEX saves advantage (if you can see).<br/>
+                <b>Help</b>: give an ally advantage on their next check/attack (DM decides).<br/>
+                <b>Hide</b>: Stealth check if you can break line of sight/cover.<br/>
+                <b>Search</b>: Perception (quick) or Investigation (careful).<br/>
+                <b>Use an Object</b>: pull a lever, open a door, drink a potion, etc.
+              </div>
+            </div>
+          </div>
+
+          <div id="skillReference" style="display:none"></div>
+        </div>
+      </div>
+
+    </section>
+
+</div>
+
+  <!-- Modal -->
+  <div class="modalBack" id="modalBack">
+    <div class="modal">
+      <header>
+        <b id="modalTitle">Modal</b>
+        <button class="btn" id="btnCloseModal">Close</button>
+      </header>
+      <div class="body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="/app.js?v=3" defer></script>
+</body>
+</html>
